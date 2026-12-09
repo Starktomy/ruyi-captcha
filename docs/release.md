@@ -29,7 +29,7 @@ CI 只在版本 tag 和手动触发时编译全部原生内核；日常 push/PR 
 发版不会自动跟随 kernel/main 漂移。升级内核时先更新 runtime-lock.json 中的提交和
 能力要求，完成验收，再发布新应用版本。失败的任一平台会阻止发布残缺的 release。
 
-当前应用锁定 fork 的 `25040881becc24aa67d9a8f392cbf14abdec15d3`，版本为
+当前应用锁定 fork 的 `053793b996b90c0ae908357420beb9c6f5c00387`，版本为
 0.4.5 / Firefox 160，上游底座为 `b24604553dff295308b48b36d08e04e68c16d91f`。
 Linux 可复用内核仓库同一提交已经通过 CI 的 artifact；`linux-application.yml` 的
 `kernel_repository` 填写 `Starktomy/ff-ruyijs`，`kernel_run_id` 填写该提交的成功构建编号。

@@ -30,7 +30,7 @@ Linux 发版 CI 使用 Debian 12 编译环境，目标为 `manylinux_2_36_x86_64
 
 Python 3.10+。本机开发已配置 `/root/ff-ruyijs` 的兼容内核。内核提交和 Linux runtime
 验收哈希记录在 [runtime-lock.json](src/ruyi_captcha/runtime-lock.json)，哈希为空表示等待验收。
-当前锁定 fork 内核 **0.4.5 / Firefox 160**，精确提交为 `2504088`，保留所需的
+当前锁定 fork 内核 **0.4.5 / Firefox 160**，精确提交为 `053793b`，保留所需的
 Trusted Types、closed Shadow DOM 和 iframe 输入兼容修复。
 
 ```sh
