@@ -49,6 +49,23 @@ class ReleaseAssetsTests(unittest.TestCase):
             self.assertIn("Missing or duplicate release artifact: -manylinux_2_36_x86_64.whl", result.stderr)
             self.assertFalse((folder / "release-manifest.json").exists())
 
+    def test_application_version_must_match_the_pinned_kernel(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            script = folder / "ci/release_metadata.py"
+            script.parent.mkdir()
+            script.write_bytes((ROOT / "ci/release_metadata.py").read_bytes())
+            lock = json.loads((ROOT / "src/ruyi_captcha/runtime-lock.json").read_text())
+            lock_path = folder / "src/ruyi_captcha/runtime-lock.json"
+            lock_path.parent.mkdir(parents=True)
+            lock_path.write_text(json.dumps(lock))
+            (folder / "pyproject.toml").write_text('[project]\nversion = "0.0.0"\n')
+            environment = {**os.environ, "GITHUB_REF": "refs/tags/v0.0.0", "GITHUB_OUTPUT": ""}
+            result = subprocess.run([sys.executable, "-B", str(script)],
+                                    text=True, capture_output=True, env=environment)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Application version must match the pinned ff-ruyijs version", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

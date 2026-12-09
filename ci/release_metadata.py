@@ -15,6 +15,8 @@ def main():
     args = parser.parse_args()
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     lock = json.loads((ROOT / "src/ruyi_captcha/runtime-lock.json").read_text())
+    if version != lock["version"]:
+        raise SystemExit("Application version must match the pinned ff-ruyijs version")
     if len(lock["commit"]) != 40 or any(c not in "0123456789abcdef" for c in lock["commit"]):
         raise SystemExit("The kernel must be pinned to an exact commit")
     ref = os.getenv("GITHUB_REF", "")

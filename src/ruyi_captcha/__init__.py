@@ -4,7 +4,7 @@ from .sdk import (solve, solve_turnstile, solve_turnstile_details,
 from .client import ApiClient
 from .errors import CaptchaError, RuntimeUnavailable, SolveCancelled
 
-__version__ = "0.1.0"
+__version__ = "0.4.5"
 __all__ = ["ApiClient", "CaptchaError", "RuntimeUnavailable", "SolveCancelled",
            "TurnstileError", "TurnstileSolution", "PerimeterXError",
            "PerimeterXSolution", "solve", "solve_turnstile",

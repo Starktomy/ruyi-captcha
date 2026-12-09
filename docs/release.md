@@ -3,7 +3,8 @@
 推送与 `pyproject.toml` 版本一致的 `v*` tag 时，`release.yml` 自动构建并发布到
 GitHub Releases。也可以手动运行 Release wheels 工作流生成 artifact。
 
-例如版本为 `0.1.0` 时，发布对应 `v0.1.0` tag。流水线先验证版本一致，再执行：
+应用版本必须与 `src/ruyi_captcha/runtime-lock.json` 中锁定的 ff-ruyijs 版本一致。
+当前两者均为 `0.4.5`，发布对应 `v0.4.5` tag。流水线先验证应用、内核和 tag 的版本一致，再执行：
 
 1. 构建轻量 `py3-none-any` wheel 和源码包，在没有内核的环境验证远程客户端。
 2. 读取 `src/ruyi_captcha/runtime-lock.json`，从精确的 kernel commit 检出源码。
@@ -28,12 +29,12 @@ CI 只在版本 tag 和手动触发时编译全部原生内核；日常 push/PR 
 发版不会自动跟随 kernel/main 漂移。升级内核时先更新 runtime-lock.json 中的提交和
 能力要求，完成验收，再发布新应用版本。失败的任一平台会阻止发布残缺的 release。
 
-当前应用锁定 fork 的 `1463bc5eaecc0224f0ed2098fca4534b7f13d0dd`，版本为
-0.4.1 / Firefox 160，上游底座为 `31cea48145d54ab4d2b9b1522e6288ff81c35f6f`。
-Linux 可复用内核仓库该提交已经通过 CI 的 artifact；`linux-application.yml` 的
-`kernel_repository` 填写 `Starktomy/ff-ruyijs`，`kernel_run_id` 填写 `43922863710`。
+当前应用锁定 fork 的 `25040881becc24aa67d9a8f392cbf14abdec15d3`，版本为
+0.4.5 / Firefox 160，上游底座为 `b24604553dff295308b48b36d08e04e68c16d91f`。
+Linux 可复用内核仓库同一提交已经通过 CI 的 artifact；`linux-application.yml` 的
+`kernel_repository` 填写 `Starktomy/ff-ruyijs`，`kernel_run_id` 填写该提交的成功构建编号。
 工作流会核对源仓库和构建提交与当前锁定一致，打包后再核对实际运行版本及能力。
-新内核验收结果见 [0.4.1 升级记录](kernel-upgrade-0.4.1-20261117.md)。
+历史内核验收结果见 [0.4.1 升级记录](kernel-upgrade-0.4.1-20261117.md)，不能替代当前版本的验收。
 
 Linux 的 Firefox donor、原生库、NSS/Neqo 和内置 Python 3.14 都在
 `python:3.14-bookworm` 中编译，缓存键包含 bookworm/glibc236，避免恢复来自 Ubuntu

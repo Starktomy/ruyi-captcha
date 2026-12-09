@@ -7,6 +7,7 @@ Provider drivers, SDK functions, HTTP APIs, task lifecycles and profiles live he
 Platform release wheels embed a compiled, pinned kernel artifact; lightweight
 wheels keep the external dependency. Preserve upstream build scripts and native
 notices, platform tags and private binding imports when changing the bundler.
+The application version must match the pinned ff-ruyijs version in runtime-lock.json.
 Release tags must match pyproject.toml, and all platform checks gate publication.
 
 The first supported provider is Turnstile using `site_url + sitekey`.
