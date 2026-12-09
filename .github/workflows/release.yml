@@ -4,6 +4,12 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      kernel_run_id:
+        description: Reuse checked Windows/Linux kernel artifacts from this repository
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -26,6 +32,29 @@ jobs:
       - id: version
         name: Check version and pin the kernel source
         run: python ci/release_metadata.py
+      - name: Validate the reused kernel source and platform checks
+        if: inputs.kernel_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KERNEL_RUN_ID: ${{ inputs.kernel_run_id }}
+        run: |
+          artifact_ref=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$KERNEL_RUN_ID" --jq .head_sha)
+          gh api "repos/$GITHUB_REPOSITORY/contents/src/ruyi_captcha/runtime-lock.json?ref=$artifact_ref" \
+            -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/artifact-kernel-lock.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$KERNEL_RUN_ID/jobs?per_page=100" > "$RUNNER_TEMP/kernel-jobs.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          expected = json.loads(Path('src/ruyi_captcha/runtime-lock.json').read_text())
+          actual = json.loads((Path(os.environ['RUNNER_TEMP']) / 'artifact-kernel-lock.json').read_text())
+          if (actual['commit'], actual['version']) != (expected['commit'], expected['version']):
+              raise SystemExit('Kernel source pin mismatch')
+          jobs = json.loads((Path(os.environ['RUNNER_TEMP']) / 'kernel-jobs.json').read_text())['jobs']
+          for name in ('kernel-linux / ruyijs (Linux x86_64)', 'kernel-windows / ruyijs (Windows)'):
+              matches = [job for job in jobs if job['name'] == name]
+              if len(matches) != 1 or matches[0]['conclusion'] != 'success':
+                  raise SystemExit('Kernel platform check has not passed: ' + name)
+          PY
 
   lightweight:
     needs: prepare
@@ -51,23 +80,29 @@ jobs:
           if-no-files-found: error
 
   kernel-linux:
+    if: ${{ !inputs.kernel_run_id }}
     needs: prepare
     uses: ./.github/workflows/kernel-linux.yml
     with:
       kernel_ref: ${{ needs.prepare.outputs.kernel_ref }}
 
   kernel-windows:
+    if: ${{ !inputs.kernel_run_id }}
     needs: prepare
     uses: ./.github/workflows/kernel-windows.yml
     with:
       kernel_ref: ${{ needs.prepare.outputs.kernel_ref }}
 
   linux-application:
-    needs: kernel-linux
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.kernel-linux.result == 'success' || inputs.kernel_run_id != '') }}
+    needs: [prepare, kernel-linux]
     uses: ./.github/workflows/linux-application.yml
+    with:
+      kernel_run_id: ${{ inputs.kernel_run_id || github.run_id }}
 
   bundled:
     # macOS builds are temporarily paused due to hosted arm64 runner capacity.
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.kernel-windows.result == 'success' || inputs.kernel_run_id != '') }}
     needs: [prepare, kernel-windows]
     strategy:
       fail-fast: false
@@ -88,6 +123,8 @@ jobs:
         with:
           name: ruyijs-${{ matrix.platform }}
           path: kernel-artifact
+          run-id: ${{ inputs.kernel_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - run: python -m pip install build 'setuptools>=77' 'packaging>=24.2' wheel
       - name: Embed the compiled kernel and install the resulting application wheel
         run: python ci/package_bundled.py

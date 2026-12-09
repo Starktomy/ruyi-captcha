@@ -156,13 +156,16 @@ def _solve_once(site_url: str, sitekey: str, *, action: str | None, cdata: str |
 
     try:
         with proxy_context(Context, proxy, shell=shell, timeout=min(30, timeout), tls="159") as context:
-            def request(method, *args, **kwargs):
+            def request(method, *args, wait_ms=None, **kwargs):
                 if cancel_event is not None and cancel_event.is_set():
                     raise SolveCancelled()
                 remaining = deadline - monotonic()
                 if remaining <= 0:
                     raise TimeoutError("Turnstile attempt deadline reached")
                 context.timeout = min(30, remaining)
+                if wait_ms is not None:
+                    # Sample the wait and RPC budgets together near the deadline.
+                    args = (min(wait_ms, context.timeout * 500), *args)
                 return method(*args, **kwargs)
 
             try:
@@ -170,10 +173,10 @@ def _solve_once(site_url: str, sitekey: str, *, action: str | None, cdata: str |
                 if profile is not None:
                     request(context.configure_fingerprint, profile)
                 request(context.load_page, site_url, _page())
-                while (remaining := deadline - monotonic()) > 0:
+                while monotonic() < deadline:
                     try:
                         # Leave time for the RPC response and state inspection.
-                        request(context.advance, min(poll_ms, remaining * 500), max_tasks=400)
+                        request(context.advance, wait_ms=poll_ms, max_tasks=400)
                     except bindings.JSError as error:
                         script_errors.append(error.message)
                     state = json.loads(request(context.eval, "JSON.stringify(" + _STATE + ")"))

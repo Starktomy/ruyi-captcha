@@ -2,6 +2,9 @@
 
 推送与 `pyproject.toml` 版本一致的 `v*` tag 时，`release.yml` 自动构建并发布到
 GitHub Releases。也可以手动运行 Release wheels 工作流生成 artifact。
+手动运行时可填写 `kernel_run_id` 复用本仓库既有的 Windows、Linux 内核产物；
+工作流会核对内核锁定提交及两个平台的成功检查，再重新打包应用并完成验收。
+在版本 tag 上手动运行会发布 Release。
 
 应用版本必须与 `src/ruyi_captcha/runtime-lock.json` 中锁定的 ff-ruyijs 版本一致。
 当前两者均为 `0.4.5`，发布对应 `v0.4.5` tag。流水线先验证应用、内核和 tag 的版本一致，再执行：

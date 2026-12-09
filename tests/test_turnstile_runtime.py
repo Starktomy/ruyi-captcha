@@ -1,8 +1,9 @@
 import json
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 try:
     from ruyi_captcha.runtime import load_bindings
@@ -27,6 +28,26 @@ SUCCESS_API = "globalThis.turnstile={render(target, options){options.callback(" 
 
 
 class TurnstileApiTests(unittest.TestCase):
+    def test_poll_wait_uses_the_current_rpc_budget(self):
+        context = MagicMock()
+        context.__enter__.return_value = context
+        advances = []
+
+        def advance(ms, **kwargs):
+            advances.append((ms, context.timeout))
+            raise TimeoutError("attempt deadline reached")
+
+        context.advance.side_effect = advance
+        with patch.object(solver, "Context", return_value=context), \
+                patch.object(solver, "load_bindings", return_value=SimpleNamespace(JSError=ValueError)), \
+                patch.object(solver, "monotonic", side_effect=[0, 0, 0, 0.8, 0.95]):
+            with self.assertRaises(TurnstileError) as caught:
+                solver._solve_once(SITE_URL, SITEKEY, action=None, cdata=None,
+                                   timeout=1, proxy=None, profile=None, shell=None, poll_ms=1000)
+        self.assertEqual(caught.exception.code, "timeout")
+        self.assertEqual(len(advances), 1)
+        self.assertLess(advances[0][0], advances[0][1] * 1000)
+
     def test_input_validation(self):
         for site_url in ("", "ftp://example.test", "https://user@example.test/"):
             with self.subTest(site_url=site_url), self.assertRaises(ValueError):
