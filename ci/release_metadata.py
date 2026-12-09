@@ -27,11 +27,11 @@ def main():
             stream.write("kernel_ref="+lock["commit"]+"\n")
     if args.assets:
         assets = sorted(path for path in args.assets.iterdir() if path.suffix == ".whl" or path.name.endswith(".tar.gz"))
-        expected = ("-any.whl", "-win_amd64.whl", "-macosx_26_0_arm64.whl", "-manylinux_2_36_x86_64.whl", ".tar.gz")
+        expected = ("-any.whl", "-win_amd64.whl", "-manylinux_2_36_x86_64.whl", ".tar.gz")
         for suffix in expected:
             if sum(path.name.endswith(suffix) for path in assets) != 1:
                 raise SystemExit("Missing or duplicate release artifact: "+suffix)
-        if len(assets) != 5 or any(not (path.name.startswith("ruyi_captcha-"+version+"-")
+        if len(assets) != len(expected) or any(not (path.name.startswith("ruyi_captcha-"+version+"-")
                 or path.name == "ruyi_captcha-"+version+".tar.gz") for path in assets):
             raise SystemExit("Unexpected wheel version or release artifact")
         checksums = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in assets}

@@ -62,26 +62,19 @@ jobs:
     with:
       kernel_ref: ${{ needs.prepare.outputs.kernel_ref }}
 
-  kernel-macos:
-    needs: prepare
-    uses: ./.github/workflows/kernel-macos.yml
-    with:
-      kernel_ref: ${{ needs.prepare.outputs.kernel_ref }}
-
   linux-application:
     needs: kernel-linux
     uses: ./.github/workflows/linux-application.yml
 
   bundled:
-    needs: [prepare, kernel-windows, kernel-macos]
+    # macOS builds are temporarily paused due to hosted arm64 runner capacity.
+    needs: [prepare, kernel-windows]
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: windows
             runner: windows-2025
-          - platform: macos
-            runner: macos-26
     runs-on: ${{ matrix.runner }}
     defaults:
       run:

@@ -9,20 +9,19 @@ GitHub Releases。也可以手动运行 Release wheels 工作流生成 artifact�
 1. 构建轻量 `py3-none-any` wheel 和源码包，在没有内核的环境验证远程客户端。
 2. 读取 `src/ruyi_captcha/runtime-lock.json`，从精确的 kernel commit 检出源码。
 3. 使用内核仓库自己的脚本编译 Firefox donor、原生运行时与网络组件。
-4. 分别构建 Windows x64、Linux x86_64 和 macOS arm64 kernel wheel。
+4. 分别构建 Windows x64、Linux x86_64 kernel wheel；macOS arm64 构建因托管 runner 资源不足暂时停用。
 5. 将每个平台的 kernel wheel 嵌入 ruyi-captcha 平台 wheel。
 6. 安装应用 wheel，确认未安装外部 `ruyijs`，运行能力检查、API 启动和离线回归。
 7. 将同一份 Linux 内置内核 wheel 安装到 Debian 12 和 Ubuntu 26.04，验证内核能力。
-8. 所有平台与两项 Linux 安装测试成功后，生成 SHA256SUMS 与 release-manifest.json，并附加到 GitHub Release。
+8. Windows、Linux 与两项 Linux 安装测试成功后，生成 SHA256SUMS 与 release-manifest.json，并附加到 GitHub Release。
 
-产物为一份源码包与四份 wheel：
+产物为一份源码包与三份 wheel：
 
 | 产物 | 内容与要求 |
 | --- | --- |
 | `ruyi_captcha-V-py3-none-any.whl` | 轻量应用与远程客户端 |
 | `ruyi_captcha-V-py3-none-win_amd64.whl` | Windows x64 内置内核 |
 | `ruyi_captcha-V-py3-none-manylinux_2_36_x86_64.whl` | Linux x86_64，glibc 2.36+；Debian 12 / Ubuntu 26.04 |
-| `ruyi_captcha-V-py3-none-macosx_26_0_arm64.whl` | macOS 26+ Apple Silicon |
 | `ruyi_captcha-V.tar.gz` | 应用源码、构建工具和测试；默认构建轻量包 |
 
 CI 只在版本 tag 和手动触发时编译全部原生内核；日常 push/PR 运行普通 Python CI。

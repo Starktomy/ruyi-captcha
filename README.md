@@ -11,7 +11,7 @@ GitHub 发版流水线会同时提供两种 wheel：
 
 - `ruyi_captcha-版本-py3-none-any.whl`：轻量包，用于已有内核的环境或远程客户端。
 - 平台 wheel：内置锁定版本的 ff-ruyijs，安装后可直接本地求解，无需再安装 `ruyijs`。
-  支持 Windows x64、Linux x86_64、macOS arm64。
+  当前发版提供 Windows x64、Linux x86_64；macOS arm64 构建因托管 runner 资源不足暂时停用。
 
 从 [Releases](https://github.com/Starktomy/ruyi-captcha/releases) 下载匹配平台的文件后：
 
@@ -23,7 +23,7 @@ ruyi-captcha serve --host 127.0.0.1 --port 8000
 
 包模式只需安装 wheel；`[api]` 额外安装 HTTP 服务依赖。
 Linux 发版 CI 使用 Debian 12 编译环境，目标为 `manylinux_2_36_x86_64`，
-并在 Debian 12 和 Ubuntu 26.04 安装测试同一份 wheel；macOS arm64 要求 macOS 26+。
+并在 Debian 12 和 Ubuntu 26.04 安装测试同一份 wheel。
 新 CI 产物需经完整构建与两个系统的测试验收，已有下载文件不会自动获得更低的兼容基线。
 本机生成的 Linux wheel 标为 `manylinux_2_43_x86_64`，它对应本机 glibc 2.43，
 应按 wheel 文件自己的平台标记选择安装环境。
