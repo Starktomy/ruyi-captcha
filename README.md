@@ -28,9 +28,9 @@ Linux 发版 CI 使用 Debian 12 编译环境，目标为 `manylinux_2_36_x86_64
 本机生成的 Linux wheel 标为 `manylinux_2_43_x86_64`，它对应本机 glibc 2.43，
 应按 wheel 文件自己的平台标记选择安装环境。
 
-Python 3.10+。本机开发已配置 `/root/ff-ruyijs` 的兼容内核；其提交和已验证的
-Linux runtime SHA256 记录在 [runtime-lock.json](src/ruyi_captcha/runtime-lock.json)。
-当前锁定 fork 内核 **0.4.1 / Firefox 160**，精确提交为 `1463bc5`，保留所需的
+Python 3.10+。本机开发已配置 `/root/ff-ruyijs` 的兼容内核。内核提交和 Linux runtime
+验收哈希记录在 [runtime-lock.json](src/ruyi_captcha/runtime-lock.json)，哈希为空表示等待验收。
+当前锁定 fork 内核 **0.4.5 / Firefox 160**，精确提交为 `2504088`，保留所需的
 Trusted Types、closed Shadow DOM 和 iframe 输入兼容修复。
 
 ```sh

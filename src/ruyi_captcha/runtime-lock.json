@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/Starktomy/ff-ruyijs",
-  "commit": "1463bc5eaecc0224f0ed2098fca4534b7f13d0dd",
-  "upstream_base": "31cea48145d54ab4d2b9b1522e6288ff81c35f6f",
-  "version": "0.4.1",
-  "linux_verified_sha256": "2f82fb94971d373947817292f24472139bc24b32c7891a20a836fb5b29c35a58",
+  "commit": "25040881becc24aa67d9a8f392cbf14abdec15d3",
+  "upstream_base": "b24604553dff295308b48b36d08e04e68c16d91f",
+  "version": "0.4.5",
+  "linux_verified_sha256": null,
   "required_capabilities": [
     "trusted_types_default_html_script_url",
     "host_closed_shadow",
